@@ -20,12 +20,16 @@ public record SlotAnchor(
   }
 
   public static Optional<SlotAnchor> locate(final BakedGeoModel model, final Set<String> bones) {
+    return locate(model, bones, SlotBounds.of(model, bones));
+  }
+
+  public static Optional<SlotAnchor> locate(
+      final BakedGeoModel model, final Set<String> bones, final CubeGeometry.Bounds bounds) {
     final Optional<GeoBone> anchor =
         bones.stream()
             .map(model::getBone)
             .flatMap(Optional::stream)
             .min(Comparator.comparingInt(SlotAnchor::depthOf).thenComparing(GeoBone::getName));
-    final CubeGeometry.Bounds bounds = SlotBounds.of(model, bones);
     if (anchor.isEmpty() || bounds.isEmpty()) {
       return Optional.empty();
     }

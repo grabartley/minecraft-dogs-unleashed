@@ -3,6 +3,7 @@ package com.grahambartley.dogsunleashed.render.layer;
 import com.google.common.collect.MapMaker;
 import com.grahambartley.dogsunleashed.entity.UnleashedDogEntity;
 import com.grahambartley.dogsunleashed.render.costume.CostumeAssets;
+import com.grahambartley.dogsunleashed.render.costume.CostumePartAnchor;
 import com.grahambartley.dogsunleashed.render.costume.CostumePartFit;
 import com.grahambartley.dogsunleashed.render.costume.CostumePartsAnimator;
 import com.grahambartley.dogsunleashed.render.costume.WornCostume;
@@ -124,6 +125,6 @@ public class DogCostumePartsLayer extends GeoRenderLayer<UnleashedDogEntity> {
     return this.anchors
         .computeIfAbsent(this.frameModel, model -> new EnumMap<>(Slot.class))
         .computeIfAbsent(
-            slot.get(), key -> SlotAnchor.locate(this.frameModel, this.frameProfile.bonesIn(key)));
+            slot.get(), key -> CostumePartAnchor.locate(this.frameModel, this.frameProfile, key));
   }
 }

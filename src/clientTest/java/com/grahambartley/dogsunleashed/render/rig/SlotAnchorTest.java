@@ -79,6 +79,33 @@ class SlotAnchorTest {
     assertTrue(SlotAnchor.locate(ShippedRigs.model("husky"), Set.of("no_such_bone")).isEmpty());
   }
 
+  @ParameterizedTest(name = "{0} {1}")
+  @MethodSource("rigSlots")
+  @DisplayName("bounds passed in size the part and leave its bone alone")
+  void givenBoundsReplaceTheSlotBounds(final UnleashedDogBreed rig, final Slot slot) {
+    final BakedGeoModel model = ShippedRigs.model(rig.serializedId());
+    final Set<String> bones = BUNDLED.profileOf(rig).bonesIn(slot);
+    final CubeGeometry.Bounds given = new CubeGeometry.Bounds();
+    given.include(new Vector3f(1, 2, 3));
+    given.include(new Vector3f(2, 4, 6));
+    final SlotAnchor anchor = SlotAnchor.locate(model, bones, given).orElseThrow();
+
+    assertEquals(SlotAnchor.locate(model, bones).orElseThrow().boneName(), anchor.boneName());
+    assertPoint(new Vector3f(1, 2, 3), anchor.size());
+    assertPoint(
+        new Vector3f(1.5f, 3, 4.5f),
+        LivePose.of(model.getBone(anchor.boneName()).orElseThrow())
+            .transformPosition(anchor.centre()));
+  }
+
+  @Test
+  @DisplayName("empty bounds have no anchor")
+  void emptyBoundsHaveNoAnchor() {
+    assertTrue(
+        SlotAnchor.locate(ShippedRigs.model("husky"), Set.of("head"), new CubeGeometry.Bounds())
+            .isEmpty());
+  }
+
   private static int depthOf(final GeoBone bone) {
     int depth = 0;
     for (GeoBone parent = bone.getParent(); parent != null; parent = parent.getParent()) {
