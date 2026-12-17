@@ -26,7 +26,6 @@ final class TorsoFit {
   private static final float ON_FACE = 1.0e-3f;
   private static final float OVERHANG = 0.125f;
   private static final int SAMPLES = 9;
-  private static final float AS_MODELLED = 1.0f;
   private static final Comparator<Hit> OUTWARD = Comparator.comparingDouble(Hit::outward);
 
   record Seat(SlotAnchor anchor, float thickness) {}
@@ -75,7 +74,7 @@ final class TorsoFit {
   private Seat onTheBack(final GeoBone piece, final Vector3f pivot) {
     final List<Hit> back = this.alongTheBody(Side.TOP, piece, pivot, 0.0f);
     if (back.isEmpty()) {
-      return new Seat(this.wholeTorso, AS_MODELLED);
+      return new Seat(this.wholeTorso, CostumePartFit.AS_MODELLED);
     }
     final Hit lowest = Collections.min(back, OUTWARD);
     return new Seat(
@@ -83,7 +82,7 @@ final class TorsoFit {
             this.boneOf(lowest),
             new Vector3f(this.centre).add(0.0f, lowest.outward() - this.inModel(pivot).y, 0.0f),
             this.size),
-        AS_MODELLED);
+        CostumePartFit.AS_MODELLED);
   }
 
   private Seat onTheFlank(final GeoBone piece, final Vector3f pivot) {
@@ -92,7 +91,7 @@ final class TorsoFit {
     final Side side = drawn.x > this.centre.x ? Side.EAST : Side.WEST;
     final List<Hit> flank = this.alongTheBody(side, piece, pivot, drop);
     if (flank.isEmpty()) {
-      return new Seat(this.wholeTorso, AS_MODELLED);
+      return new Seat(this.wholeTorso, CostumePartFit.AS_MODELLED);
     }
     final Hit lowest = Collections.min(flank, OUTWARD);
     final float dip = Collections.max(flank, OUTWARD).outward() - lowest.outward();
@@ -105,7 +104,7 @@ final class TorsoFit {
                 this.centre.y + drop,
                 this.centre.z),
             this.size),
-        thickness > 0.0f ? (thickness + dip) / thickness : AS_MODELLED);
+        thickness > 0.0f ? (thickness + dip) / thickness : CostumePartFit.AS_MODELLED);
   }
 
   private Seat aroundTheBody(final GeoBone piece) {
@@ -121,7 +120,7 @@ final class TorsoFit {
             .map(Hit::outward)
             .orElse(rim);
     if (rim <= lowestBack || rim >= top) {
-      return new Seat(this.wholeTorso, AS_MODELLED);
+      return new Seat(this.wholeTorso, CostumePartFit.AS_MODELLED);
     }
     final float stretch = (top - lowestBack) / (top - rim);
     final Vector3f stretched = new Vector3f(this.size).mul(1.0f, stretch, 1.0f);
@@ -130,7 +129,7 @@ final class TorsoFit {
             this.dog.getBone(this.wholeTorso.boneName()).orElseThrow(),
             new Vector3f(this.centre.x, top - stretched.y * BOX_FACE, this.centre.z),
             stretched),
-        AS_MODELLED);
+        CostumePartFit.AS_MODELLED);
   }
 
   private float heightOnBody(final Vector3f pivot) {

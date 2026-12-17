@@ -51,7 +51,9 @@ public record PlacedCostumePiece(
         slot == Slot.HEAD
             ? SlotAnchor.locate(dog, bones, SkullBounds.of(dog, bones))
             : SlotAnchor.locate(dog, bones);
-    return anchor.map(found -> new PlacedCostumePiece(part, List.of(), found, 1.0f)).stream()
+    return anchor
+        .map(found -> new PlacedCostumePiece(part, List.of(), found, CostumePartFit.AS_MODELLED))
+        .stream()
         .toList();
   }
 

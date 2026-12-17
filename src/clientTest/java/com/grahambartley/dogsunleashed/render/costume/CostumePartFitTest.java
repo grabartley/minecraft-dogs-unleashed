@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.dogsunleashed.render.rig.LivePose;
 import com.grahambartley.dogsunleashed.render.rig.SlotAnchor;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
@@ -73,6 +74,17 @@ class CostumePartFitTest {
         CostumePartFit.thickened(wing, 3.0f)
             .mul(LivePose.of(wing))
             .transformPosition(new Vector3f(x, y, 0)));
+  }
+
+  @ParameterizedTest(name = "turned {0} degrees")
+  @CsvSource({"0", "35", "90"})
+  @DisplayName("a piece drawn as it was modelled is left alone")
+  void modelledThicknessChangesNothing(final float turn) {
+    final GeoBone wing = new GeoBone(null, "costume_wing", false, 0.0, false, false);
+    wing.updatePivot(8, 0, 0);
+    wing.setRotZ((float) Math.toRadians(turn));
+
+    assertEquals(new Matrix4f(), CostumePartFit.thickened(wing, CostumePartFit.AS_MODELLED));
   }
 
   private static Vector3f transform(

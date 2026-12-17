@@ -9,6 +9,7 @@ import software.bernie.geckolib.util.RenderUtil;
 
 public final class CostumePartFit {
 
+  static final float AS_MODELLED = 1.0f;
   private static final float MODEL_UNITS_PER_BLOCK = 16.0f;
 
   private CostumePartFit() {}
@@ -24,6 +25,9 @@ public final class CostumePartFit {
   }
 
   public static Matrix4f thickened(final GeoBone piece, final float thickness) {
+    if (thickness == AS_MODELLED) {
+      return new Matrix4f();
+    }
     final MatrixStack stack = new MatrixStack();
     RenderUtil.prepMatrixForBone(stack, piece);
     final Matrix4f posed = new Matrix4f(stack.peek().getPositionMatrix());
