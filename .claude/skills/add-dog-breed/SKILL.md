@@ -102,9 +102,9 @@ Shared assets live under `src/main/resources/assets/dogs-unleashed/`:
    the sheet and then the slot (see ADR 0006). If a small extra cube sits on the head or face,
    such as a cheek, and takes a costume suit's face cell with its face opening, list it under
    `suit_slots` with the slot whose cells it should take in a suit instead, such as `"neck"`. It
-   stays in its own slot for every other sheet, scaling and fitting. Costume head parts take their
-   width and depth from the head's largest cube (ADR 0012), so extra cubes do not push them out,
-   and `CostumePartAnchorTest` fails when a costume's head part misses the new breed's head.
+   stays in its own slot for every other sheet, scaling and fitting. Costume parts are placed on the
+   new rig by themselves (ADR 0012). `PlacedCostumePieceTest` checks every costume on every breed
+   and fails when a part does not touch the dog.
 8. **Breed filter**: `src/client/java/com/grahambartley/dogsunleashed/screen/PetManagerScreen.java` -
    new `BreedFilterOption` entry.
 9. **Language**: `src/main/resources/assets/dogs-unleashed/lang/en_us.json` - entity name, spawn

@@ -54,6 +54,17 @@ class SkullBoundsTest {
   }
 
   @Test
+  @DisplayName("the husky's tilted head cube is measured as it is drawn")
+  void tiltedHeadIsMeasuredAsDrawn() {
+    final UnleashedDogBreed rig = UnleashedDogBreed.HUSKY;
+    final CubeGeometry.Bounds drawn = RenderedBounds.of(model(rig), headBones(rig));
+    final CubeGeometry.Bounds skull = SkullBounds.of(model(rig), headBones(rig));
+
+    assertPoint(drawn.min(), skull.min());
+    assertPoint(drawn.max(), skull.max());
+  }
+
+  @Test
   @DisplayName("a head whose bones are missing from the model has no bounds")
   void missingBonesHaveNoBounds() {
     assertTrue(SkullBounds.of(model(UnleashedDogBreed.HUSKY), Set.of("no_such_bone")).isEmpty());

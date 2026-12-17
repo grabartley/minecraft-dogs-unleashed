@@ -21,56 +21,6 @@
 						0,
 						0,
 						0
-					],
-					"cubes": [
-						{
-							"origin": [
-								-1,
-								8,
-								-6
-							],
-							"size": [
-								2,
-								2,
-								2
-							],
-							"uv": [
-								0,
-								32
-							]
-						},
-						{
-							"origin": [
-								-1,
-								8,
-								-1
-							],
-							"size": [
-								2,
-								3,
-								2
-							],
-							"uv": [
-								8,
-								32
-							]
-						},
-						{
-							"origin": [
-								-1,
-								8,
-								4
-							],
-							"size": [
-								2,
-								2,
-								2
-							],
-							"uv": [
-								16,
-								32
-							]
-						}
 					]
 				},
 				{
@@ -165,6 +115,87 @@
 							"uv": [
 								0,
 								4
+							]
+						}
+					]
+				},
+				{
+					"name": "costume_spike_front",
+					"parent": "costume_torso",
+					"pivot": [
+						0,
+						8,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								8,
+								-6
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								0,
+								32
+							]
+						}
+					]
+				},
+				{
+					"name": "costume_spike_mid",
+					"parent": "costume_torso",
+					"pivot": [
+						0,
+						8,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								8,
+								-1
+							],
+							"size": [
+								2,
+								3,
+								2
+							],
+							"uv": [
+								8,
+								32
+							]
+						}
+					]
+				},
+				{
+					"name": "costume_spike_back",
+					"parent": "costume_torso",
+					"pivot": [
+						0,
+						8,
+						5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								8,
+								4
+							],
+							"size": [
+								2,
+								2,
+								2
+							],
+							"uv": [
+								16,
+								32
 							]
 						}
 					]

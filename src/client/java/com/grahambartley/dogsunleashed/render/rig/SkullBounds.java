@@ -29,7 +29,7 @@ public final class SkullBounds {
       final BakedGeoModel model, final Set<String> headBones) {
     CubeGeometry.Bounds largest = new CubeGeometry.Bounds();
     float largestVolume = 0.0f;
-    for (final String name : headBones) {
+    for (final String name : headBones.stream().sorted().toList()) {
       final GeoBone bone = model.getBone(name).orElse(null);
       if (bone == null) {
         continue;

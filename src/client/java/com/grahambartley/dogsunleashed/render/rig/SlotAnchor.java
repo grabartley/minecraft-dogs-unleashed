@@ -33,10 +33,16 @@ public record SlotAnchor(
     if (anchor.isEmpty() || bounds.isEmpty()) {
       return Optional.empty();
     }
-    final RestPose pose = RestPose.of(anchor.get());
-    final Vector3f size = bounds.max().sub(bounds.min()).max(new Vector3f(MIN_EXTENT));
-    return Optional.of(
-        new SlotAnchor(anchor.get().getName(), pose.local(bounds.center()), pose.rotation(), size));
+    return Optional.of(on(anchor.get(), bounds.center(), bounds.max().sub(bounds.min())));
+  }
+
+  public static SlotAnchor on(final GeoBone bone, final Vector3f modelCentre, final Vector3f size) {
+    final RestPose pose = RestPose.of(bone);
+    return new SlotAnchor(
+        bone.getName(),
+        pose.local(modelCentre),
+        pose.rotation(),
+        new Vector3f(size).max(new Vector3f(MIN_EXTENT)));
   }
 
   private static int depthOf(final GeoBone bone) {
