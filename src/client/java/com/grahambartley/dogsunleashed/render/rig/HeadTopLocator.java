@@ -11,7 +11,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 public final class HeadTopLocator {
 
-  static final float UPWARD = 0.3f;
   private static final float EAR_RISE = 0.5f / 16.0f;
 
   public record HeadTop(
@@ -40,8 +39,6 @@ public final class HeadTopLocator {
 
   public record RisingEar(Set<String> bones, CubeGeometry.Bounds bounds) {}
 
-  record Hit(CubeGeometry.Face face, float y) {}
-
   private HeadTopLocator() {}
 
   public static Optional<HeadTop> locate(final BakedGeoModel model, final RigProfile profile) {
@@ -51,10 +48,10 @@ public final class HeadTopLocator {
     }
     final CubeGeometry.Bounds head = SlotBounds.boundsOf(faces);
     final Vector3f centre = head.center();
-    final Optional<Hit> top = surfaceTop(faces, centre.x, centre.z);
-    final float topY = top.map(Hit::y).orElse(head.max().y);
-    final String boneName =
-        top.map(hit -> hit.face().boneName()).orElseGet(() -> highestBone(faces));
+    final Optional<SurfaceProbe.Hit> top =
+        SurfaceProbe.outermost(faces, SurfaceProbe.Side.TOP, centre);
+    final float topY = top.map(SurfaceProbe.Hit::outward).orElse(head.max().y);
+    final String boneName = top.map(SurfaceProbe.Hit::boneName).orElseGet(() -> highestBone(faces));
     final List<RisingEar> risingEars = new ArrayList<>();
     for (final Slot ear : List.of(Slot.EAR_LEFT, Slot.EAR_RIGHT)) {
       final Set<String> bones = Set.copyOf(profile.bonesIn(ear));
@@ -73,48 +70,6 @@ public final class HeadTopLocator {
             head.max().x - head.min().x,
             crown,
             List.copyOf(risingEars)));
-  }
-
-  static Optional<Hit> surfaceTop(
-      final List<CubeGeometry.Face> faces, final float x, final float z) {
-    Hit best = null;
-    for (final CubeGeometry.Face face : faces) {
-      final Vector3f normal = face.posedNormal();
-      if (normal.y < UPWARD) {
-        continue;
-      }
-      final Vector3f[] corners = new Vector3f[face.corners().length];
-      for (int i = 0; i < corners.length; i++) {
-        corners[i] = face.pose().point(face.corners()[i]);
-      }
-      if (!coversXz(corners, x, z)) {
-        continue;
-      }
-      final Vector3f origin = corners[0];
-      final float y = origin.y - (normal.x * (x - origin.x) + normal.z * (z - origin.z)) / normal.y;
-      if (best == null || y > best.y()) {
-        best = new Hit(face, y);
-      }
-    }
-    return Optional.ofNullable(best);
-  }
-
-  static boolean coversXz(final Vector3f[] corners, final float x, final float z) {
-    float sign = 0.0f;
-    for (int i = 0; i < corners.length; i++) {
-      final Vector3f a = corners[i];
-      final Vector3f b = corners[(i + 1) % corners.length];
-      final float cross = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
-      if (cross == 0.0f) {
-        continue;
-      }
-      if (sign == 0.0f) {
-        sign = Math.signum(cross);
-      } else if (Math.signum(cross) != sign) {
-        return false;
-      }
-    }
-    return sign != 0.0f;
   }
 
   private static String highestBone(final List<CubeGeometry.Face> faces) {

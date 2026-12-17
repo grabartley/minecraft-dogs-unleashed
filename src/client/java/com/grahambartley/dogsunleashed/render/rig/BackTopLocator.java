@@ -31,13 +31,13 @@ public final class BackTopLocator {
     }
     final CubeGeometry.Bounds torso = SlotBounds.boundsOf(faces);
     final Vector3f centre = torso.center();
-    return HeadTopLocator.surfaceTop(faces, centre.x, centre.z)
+    return SurfaceProbe.outermost(faces, SurfaceProbe.Side.TOP, centre)
         .map(
             hit -> {
-              final RestPose pose = RestPose.of(model.getBone(hit.face().boneName()).orElseThrow());
+              final RestPose pose = RestPose.of(model.getBone(hit.boneName()).orElseThrow());
               return new BackTop(
-                  hit.face().boneName(),
-                  pose.local(new Vector3f(centre.x, hit.y(), centre.z)),
+                  hit.boneName(),
+                  pose.local(new Vector3f(centre.x, hit.outward(), centre.z)),
                   pose.rotation(),
                   torso.max().x - torso.min().x);
             });

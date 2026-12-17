@@ -5,12 +5,11 @@ import com.grahambartley.dogsunleashed.entity.UnleashedDogEntity;
 import com.grahambartley.dogsunleashed.render.costume.CostumeAssets;
 import com.grahambartley.dogsunleashed.render.costume.CostumePartFit;
 import com.grahambartley.dogsunleashed.render.costume.CostumePartsAnimator;
+import com.grahambartley.dogsunleashed.render.costume.PlacedCostumePiece;
 import com.grahambartley.dogsunleashed.render.costume.WornCostume;
 import com.grahambartley.dogsunleashed.render.rig.RigProfile;
-import com.grahambartley.dogsunleashed.render.rig.RigProfile.Slot;
 import com.grahambartley.dogsunleashed.render.rig.RigProfiles;
-import com.grahambartley.dogsunleashed.render.rig.SlotAnchor;
-import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.render.RenderLayer;
@@ -23,13 +22,13 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import software.bernie.geckolib.util.RenderUtil;
 
 public class DogCostumePartsLayer extends GeoRenderLayer<UnleashedDogEntity> {
 
-  private static final String PART_PREFIX = "costume_";
   private static final int OPAQUE_WHITE = 0xFFFFFFFF;
 
-  private final Map<BakedGeoModel, Map<Slot, Optional<SlotAnchor>>> anchors =
+  private final Map<BakedGeoModel, Map<BakedGeoModel, List<PlacedCostumePiece>>> pieces =
       new MapMaker().weakKeys().makeMap();
 
   private @Nullable BakedGeoModel frameParts;
@@ -89,18 +88,20 @@ public class DogCostumePartsLayer extends GeoRenderLayer<UnleashedDogEntity> {
     if (this.frameParts == null || this.frameLayer == null) {
       return;
     }
-    for (final GeoBone part : this.frameParts.topLevelBones()) {
-      final Optional<SlotAnchor> anchor = this.anchorFor(part.getName());
-      if (anchor.isEmpty() || !bone.getName().equals(anchor.get().boneName())) {
+    for (final PlacedCostumePiece placed : this.piecesOn(this.frameModel, this.frameParts)) {
+      if (!bone.getName().equals(placed.anchor().boneName())) {
         continue;
       }
       poseStack.push();
-      poseStack.multiplyPositionMatrix(CostumePartFit.partToBone(anchor.get(), this.frameYaw));
+      poseStack.multiplyPositionMatrix(CostumePartFit.partToBone(placed.anchor(), this.frameYaw));
+      placed.groups().forEach(group -> RenderUtil.prepMatrixForBone(poseStack, group));
+      poseStack.multiplyPositionMatrix(
+          CostumePartFit.thickened(placed.piece(), placed.thickness()));
       this.getRenderer()
           .renderRecursively(
               poseStack,
               animatable,
-              part,
+              placed.piece(),
               this.frameLayer,
               bufferSource,
               bufferSource.getBuffer(this.frameLayer),
@@ -113,17 +114,11 @@ public class DogCostumePartsLayer extends GeoRenderLayer<UnleashedDogEntity> {
     }
   }
 
-  private Optional<SlotAnchor> anchorFor(final String partName) {
-    if (!partName.startsWith(PART_PREFIX)) {
-      return Optional.empty();
-    }
-    final Optional<Slot> slot = RigProfile.slotOf(partName.substring(PART_PREFIX.length()));
-    if (slot.isEmpty()) {
-      return Optional.empty();
-    }
-    return this.anchors
-        .computeIfAbsent(this.frameModel, model -> new EnumMap<>(Slot.class))
+  private List<PlacedCostumePiece> piecesOn(final BakedGeoModel dog, final BakedGeoModel parts) {
+    return this.pieces
+        .computeIfAbsent(dog, model -> new MapMaker().weakKeys().makeMap())
         .computeIfAbsent(
-            slot.get(), key -> SlotAnchor.locate(this.frameModel, this.frameProfile.bonesIn(key)));
+            parts,
+            costume -> PlacedCostumePiece.place(dog, this.frameProfile, costume, this.frameYaw));
   }
 }
