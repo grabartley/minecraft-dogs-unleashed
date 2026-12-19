@@ -5,6 +5,8 @@ import com.grahambartley.dogsunleashed.gesture.PatSkeleton.Bones;
 import com.grahambartley.dogsunleashed.gesture.PatSkeleton.Part;
 import com.grahambartley.dogsunleashed.gesture.PatSkeleton.Pose;
 import com.grahambartley.dogsunleashed.render.bend.BendablePart;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -47,9 +49,9 @@ public final class PatBodyPose {
 
   private PatBodyPose() {}
 
-  public static void applyTo(
+  public static Runnable applyTo(
       final PlayerEntityModel<?> model, final LivingEntity player, final float tickDelta) {
-    frameOf(player, tickDelta).ifPresent(frame -> apply(model, frame));
+    return frameOf(player, tickDelta).map(frame -> apply(model, frame)).orElse(() -> {});
   }
 
   public static float cameraLowering(
@@ -146,7 +148,30 @@ public final class PatBodyPose {
     return new Quaternionf().rotationZYX(0.0f, yaw, pitch);
   }
 
-  static void apply(final PlayerEntityModel<?> model, final Frame frame) {
+  static Runnable apply(final PlayerEntityModel<?> model, final Frame frame) {
+    final List<ModelPart> parts =
+        List.of(
+            model.head,
+            model.body,
+            model.rightArm,
+            model.leftArm,
+            model.rightLeg,
+            model.leftLeg,
+            model.hat,
+            model.jacket,
+            model.rightSleeve,
+            model.leftSleeve,
+            model.rightPants,
+            model.leftPants);
+    final List<ModelPart> saved =
+        parts.stream()
+            .map(
+                part -> {
+                  final ModelPart copy = new ModelPart(List.of(), Map.of());
+                  copy.copyTransform(part);
+                  return copy;
+                })
+            .toList();
     final Pose canonical = solve(frame).pose();
     final Pose pose = frame.space().mirror() < 0.0f ? canonical.mirrored() : canonical;
     final float body = frame.moment().body();
@@ -162,6 +187,11 @@ public final class PatBodyPose {
     model.leftSleeve.copyTransform(model.leftArm);
     model.rightPants.copyTransform(model.rightLeg);
     model.leftPants.copyTransform(model.leftLeg);
+    return () -> {
+      for (int i = 0; i < parts.size(); i++) {
+        parts.get(i).copyTransform(saved.get(i));
+      }
+    };
   }
 
   private static void place(
