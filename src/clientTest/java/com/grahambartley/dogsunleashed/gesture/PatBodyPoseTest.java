@@ -144,4 +144,46 @@ class PatBodyPoseTest {
     final float turn = (float) Math.toDegrees(Math.atan2(-facing.x, -facing.z));
     assertTrue(Math.abs(turn) <= 75.0f + 1.0e-3f, "turned " + turn);
   }
+
+  @ParameterizedTest
+  @EnumSource(Arm.class)
+  void restoresSharedModelEvenWithoutAFinalFadeFrame(final Arm arm) throws IOException {
+    final PlayerEntityModel<LivingEntity> model = model();
+    final ModelPart[] parts = {
+      model.head,
+      model.body,
+      model.rightArm,
+      model.leftArm,
+      model.rightLeg,
+      model.leftLeg,
+      model.hat,
+      model.jacket,
+      model.rightSleeve,
+      model.leftSleeve,
+      model.rightPants,
+      model.leftPants
+    };
+    for (int i = 0; i < parts.length; i++) {
+      parts[i].setPivot(i, i + 1, i + 2);
+      parts[i].setAngles(i + 3, i + 4, i + 5);
+      BendablePart.of(parts[i]).dogsUnleashed$setBend(i + 6, i + 7);
+    }
+    for (final float kneel : new float[] {1, 0, 1}) {
+      final Runnable restore =
+          PatBodyPose.apply(model, frame(kneel, arm, 1, 1, new Vector3f(-4, 14, -8)));
+      assertTrue(model.head.pivotZ != 2);
+      restore.run();
+      for (int i = 0; i < parts.length; i++) {
+        final ModelPart part = parts[i];
+        assertEquals(i, part.pivotX);
+        assertEquals(i + 1, part.pivotY);
+        assertEquals(i + 2, part.pivotZ);
+        assertEquals(i + 3, part.pitch);
+        assertEquals(i + 4, part.yaw);
+        assertEquals(i + 5, part.roll);
+        assertEquals(i + 6, BendablePart.of(part).dogsUnleashed$bendJoint());
+        assertEquals(i + 7, BendablePart.of(part).dogsUnleashed$bendAngle());
+      }
+    }
+  }
 }

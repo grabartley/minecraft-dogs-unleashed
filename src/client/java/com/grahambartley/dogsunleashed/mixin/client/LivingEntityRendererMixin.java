@@ -2,6 +2,8 @@ package com.grahambartley.dogsunleashed.mixin.client;
 
 import com.grahambartley.dogsunleashed.gesture.PatBodyPose;
 import com.grahambartley.dogsunleashed.riding.SeatedRiders;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -37,9 +39,21 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,
-      final CallbackInfo info) {
+      final CallbackInfo info,
+      @Share("dogsUnleashedPat") final LocalRef<Runnable> restore) {
     if (entity instanceof PlayerEntity && this.model instanceof PlayerEntityModel<?> player) {
-      PatBodyPose.applyTo(player, entity, tickDelta);
+      restore.set(PatBodyPose.applyTo(player, entity, tickDelta));
+    }
+  }
+
+  @Inject(
+      method =
+          "render(Lnet/minecraft/entity/LivingEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+      at = @At("RETURN"))
+  private void dogsUnleashed$restoreAfterPat(
+      final CallbackInfo info, @Share("dogsUnleashedPat") final LocalRef<Runnable> restore) {
+    if (restore.get() != null) {
+      restore.get().run();
     }
   }
 
