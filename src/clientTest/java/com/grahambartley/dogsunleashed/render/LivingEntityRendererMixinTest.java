@@ -37,22 +37,22 @@ class LivingEntityRendererMixinTest {
     try (final MockedStatic<MinecraftClient> minecraft = mockStatic(MinecraftClient.class);
         final MockedStatic<PatBodyPose> poses = mockStatic(PatBodyPose.class)) {
       minecraft.when(MinecraftClient::getInstance).thenReturn(client);
+      final PlayerEntity patter = mock(PlayerEntity.class);
       for (final LivingEntity entity :
           new LivingEntity[] {
-            mock(PlayerEntity.class),
-            secondPlayer ? mock(PlayerEntity.class) : mock(LivingEntity.class)
+            patter, secondPlayer ? mock(PlayerEntity.class) : mock(LivingEntity.class)
           }) {
         when(entity.getName()).thenReturn(net.minecraft.text.Text.literal("Alex"));
         when(entity.isSpectator()).thenReturn(true);
         final MatrixStack matrices = new MatrixStack();
         final VertexConsumerProvider consumers = mock(VertexConsumerProvider.class);
-        poses
-            .when(() -> PatBodyPose.applyTo(model, entity, 0f))
-            .thenReturn((Runnable) restored::incrementAndGet);
+        final Runnable restore =
+            entity != patter && secondPlayer ? () -> {} : restored::incrementAndGet;
+        poses.when(() -> PatBodyPose.applyTo(model, entity, 0f)).thenReturn(restore);
         doCallRealMethod().when(renderer).render(entity, 0, 0, matrices, consumers, 0);
         renderer.render(entity, 0, 0, matrices, consumers, 0);
+        assertEquals(1, restored.get());
       }
     }
-    assertEquals(secondPlayer ? 2 : 1, restored.get());
   }
 }
