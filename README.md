@@ -7,7 +7,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support_Dogs_Unleashed-009078?logo=ko-fi&logoColor=white)](https://ko-fi.com/grahambartley)
 
-[![Watch the video](https://img.youtube.com/vi/vmh4vTChO-0/maxresdefault.jpg)](https://www.youtube.com/watch?v=vmh4vTChO-0)
+[![Launch trailer: a dire wolf stands on a grassy hill with the five other breeds around it](https://img.youtube.com/vi/1l-q4qRnmFg/maxresdefault.jpg)](https://www.youtube.com/watch?v=1l-q4qRnmFg)
 <p align="center">
 <a title="Fabric API" href="https://modrinth.com/mod/fabric-api" target="_blank">
 	<img src="https://i.imgur.com/Ol1Tcf8.png" width="180" height="60" alt="Fabric API requirement button">
