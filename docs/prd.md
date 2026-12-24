@@ -6,7 +6,7 @@ This document says what Dogs Unleashed is: what a player can do with it, who may
 
 It holds no status. Nothing here says whether a requirement is built, in progress or waiting. Progress lives on the project board. A requirement belongs here whether it shipped long ago or has not been started, because both are equally part of what the mod is. If merging a pull request would mean editing this document, the document has status in it, and that line should come out.
 
-It changes only when a requirement changes or turns out to be unclear. The reasoning behind architectural choices lives in the decision records in [`docs/adr/`](adr/). The engineering baseline every change is held to lives in [`docs/standards.md`](standards.md). Acceptance criteria live on each issue.
+It changes only when a requirement changes or turns out to be unclear. The reasoning behind architectural choices lives in the decision records in [`docs/adr/`](adr/). The engineering baseline every change is held to lives in the [shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md). Acceptance criteria live on each issue.
 
 ## 1. Product Summary
 
@@ -1018,5 +1018,5 @@ These follow the Dog Rig Profiles plan. Where that plan and a later decision rec
 - **Progress:** the [project board](https://github.com/users/grabartley/projects/1). This document holds no status.
 - **Acceptance criteria:** each requirement's owning issue on [GitHub](https://github.com/grabartley/minecraft-dogs-unleashed/issues). This document does not repeat them.
 - **Reasoning:** the decision records in [`docs/adr/`](adr/).
-- **Engineering standards:** [`docs/standards.md`](standards.md).
+- **Engineering standards:** the [shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md).
 - **Player-facing summary:** the [README](../README.md).
